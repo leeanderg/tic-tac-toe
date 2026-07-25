@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-Tac-Toe</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-family: system-ui, sans-serif;
+    background: #fafafa;
+    color: #222;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #1e1e1e; color: #eee; }
+  }
+  h1 { font-size: 20px; margin: 0; }
+  #status { font-size: 16px; min-height: 20px; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(3, 80px);
+    grid-template-rows: repeat(3, 80px);
+    gap: 4px;
+    background: #888;
+  }
+  .cell {
+    background: #fff;
+    color: #222;
+    font-size: 36px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) {
+    .cell { background: #333; color: #eee; }
+  }
+  .cell:disabled { cursor: default; }
+  button.reset {
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>Tic-Tac-Toe</h1>
+<div id="status">X's turn</div>
+<div id="board"></div>
+<button class="reset" id="reset">New Game</button>
+
+<script>
+  var board = Array(9).fill(null);
+  var current = 'X';
+  var gameOver = false;
+  var lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  var boardEl = document.getElementById('board');
+  var statusEl = document.getElementById('status');
+
+  for (var i = 0; i < 9; i++) {
+    var btn = document.createElement('button');
+    btn.className = 'cell';
+    btn.dataset.index = i;
+    btn.addEventListener('click', onClick);
+    boardEl.appendChild(btn);
+  }
+
+  function onClick(e) {
+    var i = Number(e.target.dataset.index);
+    if (board[i] || gameOver) return;
+    board[i] = current;
+    e.target.textContent = current;
+    e.target.disabled = true;
+
+    var winner = checkWinner();
+    if (winner) {
+      statusEl.textContent = winner + ' wins!';
+      gameOver = true;
+      return;
+    }
+    if (board.every(function (v) { return v; })) {
+      statusEl.textContent = "It's a draw!";
+      gameOver = true;
+      return;
+    }
+    current = current === 'X' ? 'O' : 'X';
+    statusEl.textContent = current + "'s turn";
+  }
+
+  function checkWinner() {
+    for (var i = 0; i < lines.length; i++) {
+      var a = lines[i][0], b = lines[i][1], c = lines[i][2];
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+        return board[a];
+      }
+    }
+    return null;
+  }
+
+  document.getElementById('reset').addEventListener('click', function () {
+    board = Array(9).fill(null);
+    current = 'X';
+    gameOver = false;
+    statusEl.textContent = "X's turn";
+    var cells = boardEl.children;
+    for (var i = 0; i < cells.length; i++) {
+      cells[i].textContent = '';
+      cells[i].disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
